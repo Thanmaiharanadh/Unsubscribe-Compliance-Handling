@@ -1,0 +1,6 @@
+{
+  "john@example.com": { "email_preference": true },
+  "jane@example.com": { "email_preference": true },
+  "mike@example.com": { "email_preference": false },
+  "sara@example.com": { "email_preference": true }
+}
