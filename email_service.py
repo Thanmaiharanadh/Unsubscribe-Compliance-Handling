@@ -102,4 +102,4 @@ def send_bulk_emails(emails: list, subject: str, body: str, users_db: dict) -> l
     Returns a list of result dicts (one per recipient), so a caller can
     easily see who was sent an email vs. who was skipped and why.
     """
-    return [send_email(email, subject, body, users_db) for email in emails]
+]
