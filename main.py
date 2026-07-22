@@ -91,8 +91,8 @@ def render_html_response(title: str, message: str, status_code: int = 200) -> HT
     (both success and error states), so users see a polished page rather
     than raw JSON in their browser.
     """
-    title = html escape(title)
-    message = html escape(message)
+    title = html.escape(title)
+    message = html.escape(message)
     html_content = f"""
     <!DOCTYPE html>
     <html lang="en">
@@ -180,10 +180,13 @@ def unsubscribe(email: str = Query(..., description="Email address to unsubscrib
 
     # --- 1. Validate email format -----------------------------------------
     if not is_valid_email(normalized_email):
-        return render_html_response(
-            title="Invalid Email Address",
-            message=(
-                f"'{email}' does not appear to be a valid email address. "
+                safe_email=html.escape(email)
+
+                return render_html_response(
+                    title="Invalid Email Address",
+                    message=(
+                        f"'{safe_email}' does not appear to be a valid email address."
+
                 "Please check the link and try again."
             ),
             status_code=400,
