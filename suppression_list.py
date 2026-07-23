@@ -66,6 +66,18 @@ class SuppressionList:
         """Return the total number of suppressed addresses."""
         return len(self._suppressed)
 
+    def load_existing(self, emails):
+        """
+        Load already unsubscribed users into the suppression list
+        when the application starts.
+        """
+        self._suppressed.clear()
+
+        for email in emails:
+            normalized = email.strip().lower()
+            self._suppressed[normalized] = datetime.utcnow().isoformat()
+
+    
 
 # A single shared instance used across the application (simple singleton
 # pattern). In a larger system this would likely be a database-backed

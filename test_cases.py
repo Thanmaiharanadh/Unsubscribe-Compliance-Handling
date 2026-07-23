@@ -8,7 +8,7 @@ pytest setup) so they can be run directly with:
 
     python test_cases.py
 
-Each test prints a clear PASS/FAIL line so the behavior is easy to verify
+Each test prints a clear PASS/FAI]L line so the behavior is easy to verify
 during a review or demo. For a more rigorous CI setup, these could be
 converted to `assert`-based pytest functions using FastAPI's TestClient.
 """
@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-
+from urllib.parse import urlparse, parse_qs
 import main  # imports the FastAPI app + in-memory users_db
 from email_service import send_email, send_bulk_emails
 from suppression_list import suppression_list
@@ -100,7 +100,7 @@ def test_email_sent_for_subscribed_user():
     )
     success = (
         result["status"] == "sent"
-        and "unsubscribe?email=john@example.com" in result["unsubscribe_link"]
+        and "unsubscribe?email=john%40example.com" in result["unsubscribe_link"]
     )
     print(f"{PASS if success else FAIL} - test_email_sent_for_subscribed_user")
 
@@ -153,6 +153,37 @@ def test_status_endpoint():
     print(f"{PASS if success else FAIL} - test_status_endpoint")
 
 
+def test_xss_payload_is_escaped():
+    """Ensure script tags are escaped in the invalid email response."""
+    reset_test_state()
+
+    payload = "<script>alert('xss')</script>"
+    response = client.get("/unsubscribe", params={"email": payload})
+
+    success = (
+        response.status_code == 400
+        and "<script>" not in response.text
+        and "&lt;script&gt;" in response.text
+    )
+
+    print(f"{PASS if success else FAIL} - test_xss_payload_is_escaped")
+
+
+def test_plus_email_round_trip():
+    """Ensure '+' emails are URL encoded correctly."""
+
+    from email_service import build_unsubscribe_link
+
+    email = "user+promo@example.com"
+    link = build_unsubscribe_link(email)
+
+    parsed = parse_qs(urlparse(link).query)
+
+    success = parsed["email"][0] == email
+
+    print(f"{PASS if success else FAIL} - test_plus_email_round_trip")
+
+
 def run_all_tests():
     print("\nRunning Unsubscribe & Compliance System Simulation Tests\n" + "-" * 60)
     test_valid_unsubscribe()
@@ -164,6 +195,9 @@ def run_all_tests():
     test_email_skipped_after_unsubscribe_via_endpoint()
     test_bulk_email_simulation()
     test_status_endpoint()
+    test_xss_payload_is_escaped()
+    test_plus_email_round_trip()
+
     print("-" * 60 + "\nAll tests completed.\n")
 
 

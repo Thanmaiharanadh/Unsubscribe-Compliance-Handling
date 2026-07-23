@@ -15,6 +15,7 @@ practice under GDPR (easy withdrawal of consent).
 """
 
 from suppression_list import suppression_list
+from urllib.parse import quote
 
 # Base URL of the running FastAPI app. In production this would come from
 # an environment variable / settings object rather than being hardcoded.
@@ -23,7 +24,8 @@ BASE_URL = "http://localhost:8000"
 
 def build_unsubscribe_link(email: str) -> str:
     """Construct the unsubscribe URL for a given recipient."""
-    return f"{BASE_URL}/unsubscribe?email={email}"
+    encoded_email = quote(email, safe="")
+    return f"{BASE_URL}/unsubscribe?email={encoded_email}"
 
 
 def send_email(email: str, subject: str, body: str, users_db: dict) -> dict:
@@ -102,4 +104,10 @@ def send_bulk_emails(emails: list, subject: str, body: str, users_db: dict) -> l
     Returns a list of result dicts (one per recipient), so a caller can
     easily see who was sent an email vs. who was skipped and why.
     """
-]
+    results = []
+
+    for email in emails:
+        result = send_email(email, subject, body, users_db)
+        results.append(result)
+
+    return results
