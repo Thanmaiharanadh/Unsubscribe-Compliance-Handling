@@ -8,7 +8,7 @@ pytest setup) so they can be run directly with:
 
     python test_cases.py
 
-Each test prints a clear PASS/FAI]L line so the behavior is easy to verify
+Each test prints a clear PASS/FAIL line so the behavior is easy to verify
 during a review or demo. For a more rigorous CI setup, these could be
 converted to `assert`-based pytest functions using FastAPI's TestClient.
 """
